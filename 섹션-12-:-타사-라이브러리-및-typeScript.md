@@ -119,3 +119,49 @@ class Product {
   ```
 
 ### typeScript 수용: class-validator
+
+- class-validator 패키지를 사용하면 클래스의 데코레이터를 이용해 유효성 검사 규칙을 추가할 수 있다.
+- 데코레이터는 @ 이거 붙여서 사용하는거!
+- 클래스를 인스턴스화 할 때 데코레이터를 이용하여 설정한 규칙의 유효성을 검사할 수 있다.
+- 데코레이터를 사용하려면 tsconfig.json에서 experimentalDecorators를 true로 해줍니다.
+
+```typescript
+import { IsNotEmpty, IsNumber, IsPositive } from "class-validator";
+
+class Product {
+  @IsNotEmpty
+  title: string;
+  @IsNumber
+  @IsPositive
+  price: number;
+
+  constructor(t: string, p: number) {
+    this.title = t;
+    this.price = p;
+  }
+
+  getInformation() {
+    return [this.title, `${this.price}`];
+  }
+}
+```
+
+- 위와 같이 세팅하면 title은 빈 문자열이면 안되고, price는 숫자이며, 양수야한다는 뜻입니다.
+- 이 패키지에서 validate를 가져온 다음, 데코레이터를 추가했던 클래스의 바로 그 인스턴스에서 실행해야 합니다.
+
+  ```typescript
+  import { Product } from "./prodcut.model";
+  import { validate } from "class-validator";
+
+  const newProd = new Product("", -5.99);
+  validate(newProd).then((errers) => {
+    if (errors.length > 0) {
+      console.log("VALIDATION ERROR");
+      console.log(errors);
+    } else {
+      console.log(newProd.getInformation());
+    }
+  });
+  ```
+
+  - 타입스크립트로 대규모 프로젝트를 만들고 있다면 꼭 아셔야 할 강력한 패키지라고 한다.
